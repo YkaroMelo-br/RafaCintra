@@ -1,0 +1,1532 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Rafael Cintra | Negócios Imobiliários — Rio e Grande Rio</title>
+
+  <!-- Google Fonts: Cormorant Garamond (Editorial) & Plus Jakarta Sans (UI) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          screens: {
+            desk: '900px',
+          },
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            rc: {
+              bg: '#F6F4EF',
+              paper: '#FFFFFF',
+              navy: '#101822',
+              navySoft: '#182433',
+              sage: '#3F594E',
+              sageLight: '#E7EFEA',
+              gold: '#C59B5F',
+              goldDark: '#A17A42',
+              goldLight: '#F5EDE0',
+              muted: '#57626E',
+              border: '#E4DEC9',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Configurações base e proteção contra rolagem horizontal */
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #F6F4EF;
+      color: #101822;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Altura dinâmica (dvh) para evitar saltos com a barra de endereço no mobile */
+    .stage-mobile-shell {
+      position: fixed;
+      top: 52px;
+      left: 0;
+      right: 0;
+      height: 42dvh;
+      min-height: 230px;
+      max-height: 360px;
+      z-index: 30;
+    }
+
+    .narrative-shell {
+      padding-top: calc(52px + clamp(230px, 42dvh, 360px) + 16px);
+      padding-bottom: calc(108px + env(safe-area-inset-bottom, 0px));
+    }
+
+    /* Layout Desktop (>= 900px): editorial lado a lado em 100dvh */
+    @media (min-width: 900px) {
+      .stage-mobile-shell {
+        top: 64px;
+        left: auto;
+        right: 0;
+        width: 56%;
+        height: calc(100dvh - 64px);
+        min-height: 0;
+        max-height: none;
+      }
+
+      .narrative-shell {
+        width: 44%;
+        padding-top: 64px;
+        padding-bottom: 48px;
+      }
+    }
+
+    /* Otimização de GPU para camadas SVG */
+    .gpu-layer {
+      will-change: transform, opacity;
+      transform-box: fill-box;
+    }
+
+    /* Cartão narrativo leve no mobile (sem blur pesado) e glassmórfico no desktop */
+    .story-card {
+      background-color: #FFFFFF;
+      border: 1px solid #E4DEC9;
+      box-shadow: 0 10px 28px -12px rgba(16, 24, 34, 0.08);
+      transition: border-color 0.35s ease, box-shadow 0.35s ease, transform 0.35s ease;
+    }
+
+    .story-card.is-active {
+      border-color: #C59B5F;
+      box-shadow: 0 18px 40px -16px rgba(16, 24, 34, 0.14), 0 0 0 1px rgba(197, 155, 95, 0.22);
+    }
+
+    @media (min-width: 900px) {
+      .story-card {
+        background-color: rgba(255, 255, 255, 0.84);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+      }
+      .story-card.is-active {
+        background-color: rgba(255, 255, 255, 0.96);
+      }
+    }
+
+    /* Barra inferior na thumb-zone com suporte a safe-area do iOS/Android */
+    .thumb-bar {
+      padding-bottom: max(10px, env(safe-area-inset-bottom, 0px));
+    }
+
+    /* Animação do Bottom Sheet nativo no mobile */
+    .sheet-backdrop {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease;
+    }
+    .sheet-backdrop.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .sheet-panel {
+      transform: translate3d(0, 100%, 0);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      max-height: 90dvh;
+      padding-bottom: max(20px, env(safe-area-inset-bottom, 0px));
+    }
+    .sheet-backdrop.is-open .sheet-panel {
+      transform: translate3d(0, 0, 0);
+    }
+
+    @media (min-width: 900px) {
+      .sheet-panel {
+        transform: translate3d(0, 20px, 0) scale(0.97);
+        transition: transform 0.25s ease, opacity 0.25s ease;
+        max-height: 88dvh;
+      }
+      .sheet-backdrop.is-open .sheet-panel {
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+    }
+
+    /* Previne auto-zoom no iOS Safari em campos de formulário */
+    input, select, textarea {
+      font-size: 16px !important;
+    }
+
+    /* Pulso suave dos pinos do mapa */
+    @keyframes pinPulse {
+      0% { transform: scale(0.85); opacity: 0.85; }
+      100% { transform: scale(2.4); opacity: 0; }
+    }
+    .pin-pulse {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: pinPulse 2.3s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }
+
+    /* Seta animada de "Role para explorar" */
+    @keyframes cueFloat {
+      0%, 100% { transform: translate3d(0, 0, 0); opacity: 0.65; }
+      50% { transform: translate3d(0, 5px, 0); opacity: 1; }
+    }
+    .cue-float {
+      animation: cueFloat 1.9s ease-in-out infinite;
+    }
+
+    /* Brilho sutil na etapa 5 */
+    @keyframes keySparkle {
+      0%, 100% { opacity: 0.35; transform: scale(0.92); }
+      50% { opacity: 0.95; transform: scale(1.08); }
+    }
+    .key-sparkle {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: keySparkle 3s ease-in-out infinite;
+    }
+
+    /* Sliders táteis maiores para celular */
+    input[type="range"].rc-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      background: #E4DEC9;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"].rc-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: #C59B5F;
+      border: 3px solid #101822;
+      box-shadow: 0 2px 8px rgba(16, 24, 34, 0.25);
+      cursor: pointer;
+    }
+    input[type="range"].rc-slider::-moz-range-thumb {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: #C59B5F;
+      border: 3px solid #101822;
+      box-shadow: 0 2px 8px rgba(16, 24, 34, 0.25);
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body class="bg-rc-bg text-rc-navy">
+
+  <!-- ===================================================================== -->
+  <!-- HEADER FIXO SLIM (52px MOBILE / 64px DESKTOP) + BARRA DOURADA         -->
+  <!-- ===================================================================== -->
+  <header class="fixed top-0 left-0 right-0 z-40 h-[52px] desk:h-16 bg-rc-bg/95 border-b border-rc-border/80 flex flex-col justify-between">
+    <div class="w-full max-w-[1640px] mx-auto px-3.5 sm:px-6 flex-1 flex items-center justify-between gap-2">
+
+      <!-- Marca: Monograma RC + RAFAEL CINTRA -->
+      <button onclick="scrollToProgress(0)" class="flex items-center gap-2.5 text-left focus:outline-none">
+        <div class="w-8 h-8 desk:w-10 desk:h-10 rounded-lg desk:rounded-xl bg-rc-navy border border-rc-gold/50 flex items-center justify-center shrink-0">
+          <svg class="w-6 h-6 desk:w-7 desk:h-7" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect x="2.5" y="2.5" width="35" height="35" rx="6" stroke="#C59B5F" stroke-width="1.1" stroke-opacity="0.45" />
+            <path d="M10 30V11H18.2C21 11 22.8 12.6 22.8 15.2C22.8 17.7 21 19.3 18.2 19.3H10" stroke="#C59B5F" stroke-width="1.8" stroke-linecap="square" />
+            <path d="M16.5 19.3L22.5 30" stroke="#C59B5F" stroke-width="1.8" stroke-linecap="square" />
+            <path d="M31.4 14.2C30.1 12.2 28.1 11 25.7 11C21.8 11 19 14.8 19 20.5C19 26.2 21.8 30 25.7 30C28.2 30 30.2 28.8 31.5 26.7" stroke="#F6F4EF" stroke-width="1.45" stroke-linecap="square" />
+          </svg>
+        </div>
+        <div class="leading-none">
+          <span class="font-serif font-semibold tracking-[0.12em] text-sm sm:text-base desk:text-lg text-rc-navy block">RAFAEL CINTRA</span>
+          <span class="text-[8.5px] desk:text-[10px] uppercase tracking-[0.2em] text-rc-goldDark font-semibold block mt-0.5">Negócios Imobiliários</span>
+        </div>
+      </button>
+
+      <!-- Navegação de Etapas (Desktop >= 900px) -->
+      <nav aria-label="Etapas da jornada" class="hidden desk:flex items-center gap-1 bg-white/80 p-1 rounded-2xl border border-rc-border">
+        <button data-desk-step="0" onclick="scrollToSection('etapa-1')" class="desk-step-btn px-2.5 py-1.5 rounded-xl text-xs font-medium text-rc-muted hover:text-rc-navy transition-colors">01. Rio</button>
+        <button data-desk-step="1" onclick="scrollToSection('etapa-2')" class="desk-step-btn px-2.5 py-1.5 rounded-xl text-xs font-medium text-rc-muted hover:text-rc-navy transition-colors">02. Portfólio</button>
+        <button data-desk-step="2" onclick="scrollToSection('etapa-3')" class="desk-step-btn px-2.5 py-1.5 rounded-xl text-xs font-medium text-rc-muted hover:text-rc-navy transition-colors">03. Garantias</button>
+        <button data-desk-step="3" onclick="scrollToSection('etapa-4')" class="desk-step-btn px-2.5 py-1.5 rounded-xl text-xs font-medium text-rc-muted hover:text-rc-navy transition-colors">04. Segurança</button>
+        <button data-desk-step="4" onclick="scrollToSection('etapa-5')" class="desk-step-btn px-2.5 py-1.5 rounded-xl text-xs font-medium text-rc-muted hover:text-rc-navy transition-colors">05. Chaves</button>
+      </nav>
+
+      <!-- Pill Compacta de Etapa (Mobile) + CTA Principal (Desktop) -->
+      <div class="flex items-center gap-2">
+        <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-rc-border text-[11px] font-semibold text-rc-navy shadow-sm">
+          <span class="w-1.5 h-1.5 rounded-full bg-rc-gold shrink-0"></span>
+          <span id="header-step-pill" class="whitespace-nowrap">01/05 • Rio &amp; Grande Rio</span>
+        </div>
+
+        <button
+          onclick="openModal('contact')"
+          class="hidden desk:inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-rc-navy hover:bg-rc-sage text-rc-bg font-semibold text-xs transition-colors shadow-sm"
+        >
+          <span>Simular / Contato</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Barra de Progresso Dourada na Borda Inferior do Header -->
+    <div class="w-full h-[2.5px] bg-rc-border/70 overflow-hidden">
+      <div id="header-progress-bar" class="h-full w-0 bg-gradient-to-r from-rc-sage via-rc-gold to-amber-500"></div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- PALCO VISUAL FIXO (SPLIT-STAGE NO MOBILE / LADO DIREITO NO DESKTOP)   -->
+  <!-- SVG viewBox="0 0 800 500" otimizado para nitidez em telas de 360px    -->
+  <!-- ===================================================================== -->
+  <aside
+    aria-label="Animação interativa Rafael Cintra Negócios Imobiliários"
+    class="stage-mobile-shell bg-rc-navy border-b desk:border-b-0 desk:border-l border-rc-gold/25 shadow-[0_10px_28px_rgba(16,24,34,0.22)] desk:shadow-none overflow-hidden flex items-center justify-center"
+  >
+    <div class="relative w-full h-full flex items-center justify-center">
+      <svg
+        id="rc-svg-stage"
+        viewBox="0 0 800 500"
+        preserveAspectRatio="xMidYMid meet"
+        class="w-full h-full block select-none"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <defs>
+          <!-- Fundo Azul-Noite Profundo -->
+          <linearGradient id="bg-navy" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#101822" />
+            <stop offset="100%" stop-color="#1A2836" />
+          </linearGradient>
+
+          <!-- Água da Baía de Guanabara -->
+          <linearGradient id="water-bay" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#1E3345" />
+            <stop offset="100%" stop-color="#12202C" />
+          </linearGradient>
+
+          <!-- Vidro Arquitetônico -->
+          <linearGradient id="glass-fill" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#C59B5F" stop-opacity="0.34" />
+            <stop offset="55%" stop-color="#3F594E" stop-opacity="0.4" />
+            <stop offset="100%" stop-color="#182433" stop-opacity="0.85" />
+          </linearGradient>
+
+          <!-- Dourado Metálico -->
+          <linearGradient id="gold-metal" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#F2DBAF" />
+            <stop offset="45%" stop-color="#C59B5F" />
+            <stop offset="80%" stop-color="#986F37" />
+            <stop offset="100%" stop-color="#E5C487" />
+          </linearGradient>
+
+          <!-- Golden Hour (Etapa 5) -->
+          <radialGradient id="golden-glow" cx="50%" cy="48%" r="58%">
+            <stop offset="0%" stop-color="#E8C384" stop-opacity="0.44" />
+            <stop offset="48%" stop-color="#C59B5F" stop-opacity="0.16" />
+            <stop offset="100%" stop-color="#101822" stop-opacity="0" />
+          </radialGradient>
+
+          <!-- ClipPaths para subida das 4 silhuetas na Etapa 2 -->
+          <clipPath id="clip-loft"><rect id="cr-loft" x="48" y="388" width="166" height="0" /></clipPath>
+          <clipPath id="clip-apt"><rect id="cr-apt" x="226" y="388" width="166" height="0" /></clipPath>
+          <clipPath id="clip-casa"><rect id="cr-casa" x="404" y="388" width="166" height="0" /></clipPath>
+          <clipPath id="clip-loja"><rect id="cr-loja" x="582" y="388" width="170" height="0" /></clipPath>
+        </defs>
+
+        <!-- Fundo Base -->
+        <rect x="0" y="0" width="800" height="500" fill="url(#bg-navy)" />
+
+        <!-- Grade técnica discreta -->
+        <g stroke="#C59B5F" stroke-opacity="0.06" stroke-width="1">
+          <line x1="0" y1="100" x2="800" y2="100" />
+          <line x1="0" y1="200" x2="800" y2="200" />
+          <line x1="0" y1="300" x2="800" y2="300" />
+          <line x1="0" y1="400" x2="800" y2="400" />
+          <line x1="160" y1="0" x2="160" y2="500" />
+          <line x1="320" y1="0" x2="320" y2="500" />
+          <line x1="480" y1="0" x2="480" y2="500" />
+          <line x1="640" y1="0" x2="640" y2="500" />
+        </g>
+
+        <!-- =============================================================== -->
+        <!-- ETAPA 1 (0%–20%): ATUAÇÃO NO RIO E GRANDE RIO                   -->
+        <!-- =============================================================== -->
+        <g id="stage-1-svg" class="gpu-layer" opacity="1">
+          <rect x="24" y="20" width="752" height="460" rx="18" fill="#131E2A" stroke="#C59B5F" stroke-opacity="0.28" stroke-width="1.4" />
+
+          <!-- Baía de Guanabara e Oceano -->
+          <path
+            id="s1-bay"
+            d="M398 418 Q408 355 426 314 Q444 272 414 224 Q396 184 432 148 Q476 114 542 146 Q586 170 578 224 Q572 268 546 300 Q530 326 542 372 Q552 416 632 428 L776 428 L776 480 L24 480 L24 426 Q155 404 268 418 Q348 426 398 418 Z"
+            fill="url(#water-bay)"
+            opacity="0.5"
+          />
+
+          <!-- Linha Costeira do Rio & Grande Rio -->
+          <path
+            id="s1-coast"
+            d="M48 416 Q130 396 212 410 Q296 422 376 408 Q410 400 422 360 Q432 324 446 294 Q452 262 422 220 Q402 182 432 146 Q470 108 542 136 Q592 158 588 214 Q584 260 550 294 Q534 318 548 364 Q562 406 646 414 Q704 418 754 398"
+            fill="none"
+            stroke="#C59B5F"
+            stroke-width="3"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-dasharray="2000"
+            stroke-dashoffset="1200"
+          />
+
+          <!-- Ponte Rio-Niterói -->
+          <path
+            id="s1-bridge"
+            d="M444 286 Q498 272 556 284"
+            fill="none"
+            stroke="#F6F4EF"
+            stroke-width="3.2"
+            stroke-linecap="round"
+            stroke-dasharray="140"
+            stroke-dashoffset="140"
+          />
+          <text id="s1-bridge-lbl" x="500" y="264" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5" font-weight="700" letter-spacing="1.2" fill="#F6F4EF" opacity="0">PONTE RIO-NITERÓI</text>
+          <text id="s1-bay-lbl" x="502" y="208" text-anchor="middle" font-family="Cormorant Garamond, serif" font-style="italic" font-size="18" fill="#A6BCCD" opacity="0">Baía de Guanabara</text>
+
+          <!-- Título discreto do mapa -->
+          <text x="50" y="54" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5" font-weight="700" letter-spacing="2" fill="#C59B5F">RIO &amp; GRANDE RIO</text>
+          <text x="50" y="80" font-family="Cormorant Garamond, serif" font-size="25" font-weight="600" fill="#F6F4EF">Cobertura Estratégica</text>
+
+          <!-- 7 Pinos Dourados Pulsantes (com etiquetas grandes para leitura em 360px) -->
+          <g id="pin-1" class="gpu-layer" opacity="0">
+            <circle cx="384" cy="390" r="13" fill="#C59B5F" class="pin-pulse" />
+            <circle cx="384" cy="390" r="7" fill="#C59B5F" stroke="#101822" stroke-width="2.2" />
+            <rect x="330" y="406" width="108" height="28" rx="14" fill="#101822" stroke="#C59B5F" stroke-width="1.3" />
+            <text x="384" y="424" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="12.5" font-weight="700" fill="#F6F4EF">Zona Sul</text>
+          </g>
+
+          <g id="pin-2" class="gpu-layer" opacity="0">
+            <circle cx="430" cy="302" r="13" fill="#C59B5F" class="pin-pulse" />
+            <circle cx="430" cy="302" r="7" fill="#C59B5F" stroke="#101822" stroke-width="2.2" />
+            <rect x="328" y="288" width="88" height="28" rx="14" fill="#101822" stroke="#C59B5F" stroke-width="1.3" />
+            <text x="372" y="306" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="12.5" font-weight="700" fill="#F6F4EF">Centro</text>
+          </g>
+
+          <g id="pin-3" class="gpu-layer" opacity="0">
+            <circle cx="222" cy="400" r="13" fill="#C59B5F" class="pin-pulse" />
+            <circle cx="222" cy="400" r="7" fill="#C59B5F" stroke="#101822" stroke-width="2.2" />
+            <rect x="148" y="416" width="148" height="28" rx="14" fill="#101822" stroke="#C59B5F" stroke-width="1.3" />
+            <text x="222" y="434" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="12.5" font-weight="700" fill="#F6F4EF">Barra / Recreio</text>
+          </g>
+
+          <g id="pin-4" class="gpu-layer" opacity="0">
+            <circle cx="332" cy="224" r="13" fill="#C59B5F" class="pin-pulse" />
+            <circle cx="332" cy="224" r="7" fill="#C59B5F" stroke="#101822" stroke-width="2.2" />
+            <rect x="272" y="182" width="120" height="28" rx="14" fill="#101822" stroke="#C59B5F" stroke-width="1.3" />
+            <text x="332" y="200" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="12.5" font-weight="700" fill="#F6F4EF">Zona Norte</text>
+          </g>
+
+          <g id="pin-5" class="gpu-layer" opacity="0">
+            <circle cx="132" cy="306" r="13" fill="#C59B5F" class="pin-pulse" />
+            <circle cx="132" cy="306" r="7" fill="#C59B5F" stroke="#101822" stroke-width="2.2" />
+            <rect x="72" y="264" width="120" height="28" rx="14" fill="#101822" stroke="#C59B5F" stroke-width="1.3" />
+            <text x="132" y="282" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="12.5" font-weight="700" fill="#F6F4EF">Zona Oeste</text>
+          </g>
+
+          <g id="pin-6" class="gpu-layer" opacity="0">
+            <circle cx="606" cy="316" r="13" fill="#C59B5F" class="pin-pulse" />
+            <circle cx="606" cy="316" r="7" fill="#C59B5F" stroke="#101822" stroke-width="2.2" />
+            <rect x="624" y="302" width="96" height="28" rx="14" fill="#101822" stroke="#C59B5F" stroke-width="1.3" />
+            <text x="672" y="320" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="12.5" font-weight="700" fill="#F6F4EF">Niterói</text>
+          </g>
+
+          <g id="pin-7" class="gpu-layer" opacity="0">
+            <circle cx="304" cy="116" r="13" fill="#C59B5F" class="pin-pulse" />
+            <circle cx="304" cy="116" r="7" fill="#C59B5F" stroke="#101822" stroke-width="2.2" />
+            <rect x="210" y="72" width="194" height="28" rx="14" fill="#101822" stroke="#C59B5F" stroke-width="1.3" />
+            <text x="307" y="90" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="12.5" font-weight="700" fill="#F6F4EF">Baixada Fluminense</text>
+          </g>
+        </g>
+
+        <!-- =============================================================== -->
+        <!-- ETAPA 2 (20%–44%): PORTFÓLIO COMPLETO (4 SILHUETAS)             -->
+        <!-- =============================================================== -->
+        <g id="stage-2-svg" class="gpu-layer" opacity="0">
+          <text x="400" y="54" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="700" letter-spacing="2.4" fill="#C59B5F">PORTFÓLIO COMPLETO</text>
+          <text x="400" y="86" text-anchor="middle" font-family="Cormorant Garamond, serif" font-size="28" font-weight="600" fill="#F6F4EF">Residencial &amp; Comercial</text>
+
+          <!-- Linha de base arquitetônica -->
+          <line x1="40" y1="388" x2="760" y2="388" stroke="#C59B5F" stroke-width="2.4" stroke-opacity="0.7" />
+
+          <!-- 1. LOFT (Janela estúdio pé-direito duplo) -->
+          <g clip-path="url(#clip-loft)">
+            <rect x="64" y="182" width="134" height="206" rx="4" fill="#182534" stroke="#C59B5F" stroke-width="2" />
+            <rect x="78" y="200" width="106" height="130" fill="url(#glass-fill)" stroke="#E4DEC9" stroke-width="1.6" />
+            <line x1="131" y1="200" x2="131" y2="330" stroke="#E4DEC9" stroke-width="1.5" />
+            <line x1="78" y1="244" x2="184" y2="244" stroke="#E4DEC9" stroke-width="1.5" />
+            <line x1="78" y1="288" x2="184" y2="288" stroke="#E4DEC9" stroke-width="1.5" />
+            <line x1="78" y1="266" x2="154" y2="266" stroke="#C59B5F" stroke-width="3.2" />
+            <rect x="114" y="344" width="34" height="44" fill="#101822" stroke="#C59B5F" stroke-width="1.4" />
+          </g>
+          <g id="lbl-loft" opacity="0">
+            <rect x="81" y="408" width="100" height="32" rx="16" fill="#182534" stroke="#C59B5F" stroke-width="1.3" />
+            <text x="131" y="429" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="13.5" font-weight="700" fill="#F6F4EF">Lofts</text>
+          </g>
+
+          <!-- 2. APARTAMENTO (Torre residencial moderna) -->
+          <g clip-path="url(#clip-apt)">
+            <rect x="242" y="126" width="134" height="262" rx="4" fill="#1D2C3D" stroke="#C59B5F" stroke-width="2" />
+            <rect x="236" y="118" width="146" height="10" rx="2" fill="#C59B5F" />
+            <g fill="url(#glass-fill)" stroke="#E4DEC9" stroke-width="1.3">
+              <rect x="256" y="144" width="106" height="32" rx="2" />
+              <rect x="256" y="188" width="106" height="32" rx="2" />
+              <rect x="256" y="232" width="106" height="32" rx="2" />
+              <rect x="256" y="276" width="106" height="32" rx="2" />
+            </g>
+            <g stroke="#C59B5F" stroke-width="1.6">
+              <line x1="256" y1="164" x2="362" y2="164" />
+              <line x1="256" y1="208" x2="362" y2="208" />
+              <line x1="256" y1="252" x2="362" y2="252" />
+              <line x1="256" y1="296" x2="362" y2="296" />
+            </g>
+            <rect x="282" y="336" width="54" height="52" fill="#101822" stroke="#C59B5F" stroke-width="1.5" />
+          </g>
+          <g id="lbl-apt" opacity="0">
+            <rect x="239" y="408" width="140" height="32" rx="16" fill="#182534" stroke="#C59B5F" stroke-width="1.3" />
+            <text x="309" y="429" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="13.5" font-weight="700" fill="#F6F4EF">Apartamentos</text>
+          </g>
+
+          <!-- 3. CASA (Residência contemporânea) -->
+          <g clip-path="url(#clip-casa)">
+            <polygon points="414,242 487,202 560,242" fill="#C59B5F" fill-opacity="0.22" stroke="#C59B5F" stroke-width="2" />
+            <rect x="422" y="242" width="130" height="146" rx="3" fill="#182534" stroke="#C59B5F" stroke-width="2" />
+            <rect x="436" y="258" width="102" height="44" fill="url(#glass-fill)" stroke="#E4DEC9" stroke-width="1.4" />
+            <rect x="436" y="318" width="56" height="70" fill="url(#glass-fill)" stroke="#E4DEC9" stroke-width="1.4" />
+            <rect x="506" y="328" width="32" height="60" fill="#C59B5F" fill-opacity="0.82" />
+          </g>
+          <g id="lbl-casa" opacity="0">
+            <rect x="437" y="408" width="100" height="32" rx="16" fill="#182534" stroke="#C59B5F" stroke-width="1.3" />
+            <text x="487" y="429" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="13.5" font-weight="700" fill="#F6F4EF">Casas</text>
+          </g>
+
+          <!-- 4. LOJA COMERCIAL (Fachada de rua com toldo e vitrine) -->
+          <g clip-path="url(#clip-loja)">
+            <rect x="596" y="242" width="142" height="146" rx="4" fill="#1D2C3D" stroke="#C59B5F" stroke-width="2" />
+            <!-- Toldo / Marquise -->
+            <polygon points="588,242 746,242 738,272 596,272" fill="#C59B5F" />
+            <text x="667" y="262" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5" font-weight="800" letter-spacing="1.8" fill="#101822">LOJA</text>
+            <!-- Vitrine ampla -->
+            <rect x="610" y="286" width="114" height="102" fill="url(#glass-fill)" stroke="#E4DEC9" stroke-width="1.6" />
+            <line x1="652" y1="286" x2="652" y2="388" stroke="#E4DEC9" stroke-width="1.5" />
+            <line x1="688" y1="286" x2="688" y2="388" stroke="#E4DEC9" stroke-width="1.5" />
+          </g>
+          <g id="lbl-loja" opacity="0">
+            <rect x="601" y="408" width="132" height="32" rx="16" fill="#182534" stroke="#C59B5F" stroke-width="1.3" />
+            <text x="667" y="429" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="13.5" font-weight="700" fill="#F6F4EF">Lojas</text>
+          </g>
+        </g>
+
+        <!-- =============================================================== -->
+        <!-- ETAPA 3 (44%–68%): 3 FORMAS DE LOCAÇÃO                          -->
+        <!-- =============================================================== -->
+        <g id="stage-3-svg" class="gpu-layer" opacity="0">
+          <text x="400" y="54" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="700" letter-spacing="2.4" fill="#C59B5F">3 FORMAS DE LOCAÇÃO</text>
+          <text x="400" y="86" text-anchor="middle" font-family="Cormorant Garamond, serif" font-size="28" font-weight="600" fill="#F6F4EF">Escolha a garantia ideal para você</text>
+
+          <!-- Pilar 1: Depósito 3 Meses -->
+          <g id="s3-p1" class="gpu-layer" opacity="0">
+            <rect x="44" y="132" width="220" height="316" rx="18" fill="#172330" stroke="#C59B5F" stroke-width="1.8" />
+            <rect x="44" y="132" width="220" height="8" rx="4" fill="#C59B5F" />
+            <circle cx="154" cy="212" r="38" fill="#101822" stroke="#C59B5F" stroke-width="1.8" />
+            <g stroke="#C59B5F" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="134" y="198" width="40" height="28" rx="4" />
+              <line x1="134" y1="208" x2="174" y2="208" />
+              <circle cx="154" cy="217" r="3" fill="#C59B5F" />
+            </g>
+            <text x="154" y="286" text-anchor="middle" font-family="Cormorant Garamond, serif" font-size="25" font-weight="700" fill="#F6F4EF">Depósito</text>
+            <rect x="96" y="302" width="116" height="28" rx="14" fill="#C59B5F" fill-opacity="0.2" />
+            <text x="154" y="320" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="12.5" font-weight="800" fill="#F2DBAF">3 MESES</text>
+            <text x="154" y="366" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="12.5" fill="#C5D0DA">Valor devolvido ao</text>
+            <text x="154" y="386" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="12.5" fill="#C5D0DA">fim do contrato.</text>
+          </g>
+
+          <!-- Pilar 2: Seguro Fiança -->
+          <g id="s3-p2" class="gpu-layer" opacity="0">
+            <rect x="290" y="114" width="220" height="334" rx="18" fill="#1D2D3D" stroke="#C59B5F" stroke-width="2.2" />
+            <rect x="290" y="114" width="220" height="8" rx="4" fill="#C59B5F" />
+            <circle cx="400" cy="198" r="40" fill="#101822" stroke="#C59B5F" stroke-width="2" />
+            <path d="M400 174 L420 182 V199 C420 212 411 221 400 226 C389 221 380 212 380 199 V182 Z" fill="none" stroke="#C59B5F" stroke-width="2.5" stroke-linejoin="round" />
+            <path d="M392 199 L398 205 L410 192" fill="none" stroke="#F6F4EF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+            <text x="400" y="274" text-anchor="middle" font-family="Cormorant Garamond, serif" font-size="26" font-weight="700" fill="#F6F4EF">Seguro Fiança</text>
+            <rect x="330" y="290" width="140" height="28" rx="14" fill="#C59B5F" />
+            <text x="400" y="308" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5" font-weight="800" fill="#101822">ZERO CAUÇÃO</text>
+            <text x="400" y="356" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="12.5" fill="#DCE4EC">Aprovação rápida e</text>
+            <text x="400" y="376" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="12.5" fill="#DCE4EC">sem precisar de fiador.</text>
+          </g>
+
+          <!-- Pilar 3: Fiador -->
+          <g id="s3-p3" class="gpu-layer" opacity="0">
+            <rect x="536" y="132" width="220" height="316" rx="18" fill="#172330" stroke="#C59B5F" stroke-width="1.8" />
+            <rect x="536" y="132" width="220" height="8" rx="4" fill="#C59B5F" />
+            <circle cx="646" cy="212" r="38" fill="#101822" stroke="#C59B5F" stroke-width="1.8" />
+            <g stroke="#C59B5F" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="638" cy="202" r="7.5" />
+              <path d="M624 226 C624 217 630 213 638 213 C646 213 652 217 652 226" />
+              <path d="M656 206 L661 211 L671 200" stroke="#F6F4EF" />
+            </g>
+            <text x="646" y="286" text-anchor="middle" font-family="Cormorant Garamond, serif" font-size="25" font-weight="700" fill="#F6F4EF">Fiador</text>
+            <rect x="576" y="302" width="140" height="28" rx="14" fill="#C59B5F" fill-opacity="0.2" />
+            <text x="646" y="320" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5" font-weight="800" fill="#F2DBAF">SEM TAXA EXTRA</text>
+            <text x="646" y="366" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="12.5" fill="#C5D0DA">Opção clássica sem</text>
+            <text x="646" y="386" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="12.5" fill="#C5D0DA">custo de apólice.</text>
+          </g>
+        </g>
+
+        <!-- =============================================================== -->
+        <!-- ETAPA 4 (68%–86%): SEGURANÇA JURÍDICA & AGILIDADE               -->
+        <!-- =============================================================== -->
+        <g id="stage-4-svg" class="gpu-layer" opacity="0">
+          <!-- Folha de contrato -->
+          <rect x="172" y="34" width="456" height="432" rx="18" fill="#F6F4EF" stroke="#C59B5F" stroke-width="2" />
+          <rect x="172" y="34" width="456" height="74" rx="18" fill="#101822" />
+          <rect x="172" y="88" width="456" height="20" fill="#101822" />
+          <text x="206" y="68" font-family="Cormorant Garamond, serif" font-size="24" font-weight="700" fill="#F6F4EF">Contrato Digital Auditado</text>
+          <text x="206" y="90" font-family="Plus Jakarta Sans, sans-serif" font-size="10.5" font-weight="700" letter-spacing="1.6" fill="#C59B5F">RAFAEL CINTRA • SEGURANÇA JURÍDICA</text>
+
+          <!-- Item 1: Análise Ágil -->
+          <g id="s4-i1" class="gpu-layer" opacity="0">
+            <rect x="202" y="130" width="396" height="62" rx="12" fill="#FFFFFF" stroke="#E4DEC9" stroke-width="1.4" />
+            <circle cx="236" cy="161" r="16" fill="#101822" />
+            <path id="s4-c1" d="M229 161 L234 166 L244 155" fill="none" stroke="#C59B5F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="32" stroke-dashoffset="32" />
+            <text x="266" y="157" font-family="Plus Jakarta Sans, sans-serif" font-size="14.5" font-weight="700" fill="#101822">Análise Ágil</text>
+            <text x="266" y="176" font-family="Plus Jakarta Sans, sans-serif" font-size="12" fill="#57626E">Aprovação rápida e transparente</text>
+          </g>
+
+          <!-- Item 2: Vistoria Detalhada -->
+          <g id="s4-i2" class="gpu-layer" opacity="0">
+            <rect x="202" y="206" width="396" height="62" rx="12" fill="#FFFFFF" stroke="#E4DEC9" stroke-width="1.4" />
+            <circle cx="236" cy="237" r="16" fill="#101822" />
+            <path id="s4-c2" d="M229 237 L234 242 L244 231" fill="none" stroke="#C59B5F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="32" stroke-dashoffset="32" />
+            <text x="266" y="233" font-family="Plus Jakarta Sans, sans-serif" font-size="14.5" font-weight="700" fill="#101822">Vistoria Detalhada</text>
+            <text x="266" y="252" font-family="Plus Jakarta Sans, sans-serif" font-size="12" fill="#57626E">Laudo fotográfico de entrada e saída</text>
+          </g>
+
+          <!-- Item 3: Contrato Digital -->
+          <g id="s4-i3" class="gpu-layer" opacity="0">
+            <rect x="202" y="282" width="396" height="62" rx="12" fill="#FFFFFF" stroke="#E4DEC9" stroke-width="1.4" />
+            <circle cx="236" cy="313" r="16" fill="#101822" />
+            <path id="s4-c3" d="M229 313 L234 318 L244 307" fill="none" stroke="#C59B5F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="32" stroke-dashoffset="32" />
+            <text x="266" y="309" font-family="Plus Jakarta Sans, sans-serif" font-size="14.5" font-weight="700" fill="#101822">Contrato Digital</text>
+            <text x="266" y="328" font-family="Plus Jakarta Sans, sans-serif" font-size="12" fill="#57626E">Assinatura eletrônica com validade plena</text>
+          </g>
+
+          <!-- Assinatura + Selo Dourado RC -->
+          <line x1="206" y1="418" x2="430" y2="418" stroke="#C8BEA9" stroke-width="1.6" />
+          <path
+            id="s4-sig"
+            d="M218 408 C236 382, 254 416, 272 400 C292 384, 308 414, 334 398 C356 386, 378 408, 412 396"
+            fill="none"
+            stroke="#101822"
+            stroke-width="2.6"
+            stroke-linecap="round"
+            stroke-dasharray="260"
+            stroke-dashoffset="260"
+          />
+          <text x="206" y="438" font-family="Plus Jakarta Sans, sans-serif" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#57626E">ASSINATURA VERIFICADA</text>
+
+          <g id="s4-seal" class="gpu-layer" opacity="0">
+            <circle cx="552" cy="404" r="46" fill="url(#gold-metal)" />
+            <circle cx="552" cy="404" r="38" fill="none" stroke="#101822" stroke-width="1.5" stroke-dasharray="4 3" />
+            <text x="552" y="408" text-anchor="middle" font-family="Cormorant Garamond, serif" font-size="27" font-weight="700" fill="#101822" letter-spacing="2">RC</text>
+            <text x="552" y="426" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="8.5" font-weight="800" fill="#101822" letter-spacing="1.2">APROVADO</text>
+          </g>
+        </g>
+
+        <!-- =============================================================== -->
+        <!-- ETAPA 5 (86%–100%): CHAVES NA MÃO — GOLDEN HOUR                 -->
+        <!-- =============================================================== -->
+        <g id="stage-5-svg" class="gpu-layer" opacity="0">
+          <rect x="0" y="0" width="800" height="500" fill="url(#golden-glow)" />
+
+          <circle cx="400" cy="238" r="168" fill="none" stroke="#C59B5F" stroke-opacity="0.24" stroke-width="1.4" />
+          <circle cx="400" cy="238" r="126" fill="none" stroke="#C59B5F" stroke-opacity="0.45" stroke-width="1.4" stroke-dasharray="6 6" />
+
+          <!-- Estrelas douradas -->
+          <g class="key-sparkle" fill="#F2DBAF">
+            <path d="M276 132 L280 143 L291 147 L280 151 L276 162 L272 151 L261 147 L272 143 Z" />
+            <path d="M532 162 L535 170 L543 173 L535 176 L532 184 L529 176 L521 173 L529 170 Z" opacity="0.85" />
+          </g>
+
+          <!-- Chave Metálica com Monograma RC -->
+          <g id="s5-key" class="gpu-layer">
+            <circle cx="308" cy="238" r="56" fill="#101822" stroke="url(#gold-metal)" stroke-width="14" />
+            <circle cx="308" cy="238" r="38" fill="none" stroke="#F2DBAF" stroke-width="1.5" stroke-opacity="0.7" />
+            <text x="308" y="248" text-anchor="middle" font-family="Cormorant Garamond, serif" font-size="32" font-weight="700" fill="#C59B5F" letter-spacing="2">RC</text>
+            <rect x="364" y="227" width="186" height="22" rx="11" fill="url(#gold-metal)" />
+            <line x1="376" y1="233" x2="538" y2="233" stroke="#FFF8E6" stroke-width="2.4" stroke-linecap="round" opacity="0.75" />
+            <path d="M478 247 L478 282 L496 282 L496 264 L510 264 L510 290 L530 290 L530 247 Z" fill="url(#gold-metal)" />
+          </g>
+
+          <g id="s5-caption" opacity="0">
+            <text x="400" y="422" text-anchor="middle" font-family="Cormorant Garamond, serif" font-size="30" font-weight="600" fill="#F6F4EF">Chaves na mão, do jeito certo.</text>
+            <text x="400" y="448" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5" font-weight="700" letter-spacing="2.4" fill="#C59B5F">RAFAEL CINTRA • NEGÓCIOS IMOBILIÁRIOS</text>
+          </g>
+        </g>
+      </svg>
+
+      <!-- Dica flutuante sutil "Role para explorar" na base do palco (desaparece ao rolar) -->
+      <div id="stage-scroll-hint" class="absolute bottom-2.5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-rc-navy/85 border border-rc-gold/40 text-[11px] font-medium text-rc-bg flex items-center gap-1.5 pointer-events-none transition-opacity duration-300">
+        <span>Role para explorar</span>
+        <svg class="w-3.5 h-3.5 text-rc-gold cue-float" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+        </svg>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ===================================================================== -->
+  <!-- COLUNA DE NARRATIVA (ROLA LIMPA ABAIXO DO PALCO NO MOBILE)            -->
+  <!-- ===================================================================== -->
+  <main class="narrative-shell relative z-10">
+    <div class="px-4 sm:px-6 desk:px-10 max-w-xl mx-auto space-y-8 desk:space-y-0">
+
+      <!-- ETAPA 1: RIO & GRANDE RIO -->
+      <section id="etapa-1" class="min-h-[64dvh] desk:min-h-[94dvh] flex flex-col justify-center py-4 desk:py-14">
+        <article class="story-card is-active rounded-3xl p-5 sm:p-7">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rc-navy text-rc-gold text-[10.5px] font-bold uppercase tracking-wider mb-3.5">
+            01/05 • Rio &amp; Grande Rio
+          </span>
+          <h1 class="font-serif text-3xl sm:text-4xl font-semibold text-rc-navy leading-[1.12] mb-3">
+            O imóvel certo nos melhores pontos do <span class="italic text-rc-goldDark">Rio e Grande Rio.</span>
+          </h1>
+          <p class="text-rc-muted text-sm sm:text-base leading-relaxed mb-4">
+            A <strong class="text-rc-navy font-semibold">Rafael Cintra | Negócios Imobiliários</strong> atua em toda a capital e Região Metropolitana, conectando inquilinos e empresas às melhores oportunidades de cada bairro.
+          </p>
+          <div class="flex flex-wrap gap-1.5 pt-3 border-t border-rc-border">
+            <span class="px-2.5 py-1 rounded-lg bg-rc-bg text-[11px] font-semibold text-rc-navy">Zona Sul</span>
+            <span class="px-2.5 py-1 rounded-lg bg-rc-bg text-[11px] font-semibold text-rc-navy">Centro</span>
+            <span class="px-2.5 py-1 rounded-lg bg-rc-bg text-[11px] font-semibold text-rc-navy">Barra / Recreio</span>
+            <span class="px-2.5 py-1 rounded-lg bg-rc-bg text-[11px] font-semibold text-rc-navy">Zona Norte</span>
+            <span class="px-2.5 py-1 rounded-lg bg-rc-bg text-[11px] font-semibold text-rc-navy">Zona Oeste</span>
+            <span class="px-2.5 py-1 rounded-lg bg-rc-bg text-[11px] font-semibold text-rc-navy">Niterói</span>
+            <span class="px-2.5 py-1 rounded-lg bg-rc-bg text-[11px] font-semibold text-rc-navy">Baixada</span>
+          </div>
+        </article>
+      </section>
+
+      <!-- ETAPA 2: PORTFÓLIO COMPLETO -->
+      <section id="etapa-2" class="min-h-[68dvh] desk:min-h-[96dvh] flex flex-col justify-center py-4 desk:py-14">
+        <article class="story-card rounded-3xl p-5 sm:p-7">
+          <span class="inline-block text-[11px] font-bold uppercase tracking-[0.18em] text-rc-goldDark mb-2">
+            02/05 • Portfólio Completo
+          </span>
+          <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-rc-navy leading-tight mb-3">
+            Lofts, apartamentos, casas e lojas comerciais.
+          </h2>
+          <p class="text-rc-muted text-sm sm:text-base leading-relaxed mb-4">
+            Seja para morar com conforto ou abrir seu negócio em um ponto de alto fluxo, temos a tipologia ideal para o seu objetivo:
+          </p>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="p-3 rounded-2xl bg-rc-bg border border-rc-border/70">
+              <span class="font-serif text-lg font-bold text-rc-navy block">Lofts</span>
+              <span class="text-xs text-rc-muted">Pé-direito duplo e estilo urbano</span>
+            </div>
+            <div class="p-3 rounded-2xl bg-rc-bg border border-rc-border/70">
+              <span class="font-serif text-lg font-bold text-rc-navy block">Apartamentos</span>
+              <span class="text-xs text-rc-muted">Do compacto à planta família</span>
+            </div>
+            <div class="p-3 rounded-2xl bg-rc-bg border border-rc-border/70">
+              <span class="font-serif text-lg font-bold text-rc-navy block">Casas</span>
+              <span class="text-xs text-rc-muted">Rua ou condomínio fechado</span>
+            </div>
+            <div class="p-3 rounded-2xl bg-rc-bg border border-rc-border/70">
+              <span class="font-serif text-lg font-bold text-rc-goldDark block">Lojas</span>
+              <span class="text-xs text-rc-muted">Pontos de rua e galerias</span>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- ETAPA 3: 3 FORMAS DE LOCAÇÃO -->
+      <section id="etapa-3" class="min-h-[68dvh] desk:min-h-[96dvh] flex flex-col justify-center py-4 desk:py-14">
+        <article class="story-card rounded-3xl p-5 sm:p-7">
+          <span class="inline-block text-[11px] font-bold uppercase tracking-[0.18em] text-rc-goldDark mb-2">
+            03/05 • Garantias Flexíveis
+          </span>
+          <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-rc-navy leading-tight mb-3">
+            3 formas de locação para fechar sem travar.
+          </h2>
+          <div class="space-y-2.5 mb-4">
+            <div class="p-3 rounded-2xl bg-rc-bg border border-rc-border/80">
+              <div class="flex items-center justify-between gap-2 mb-0.5">
+                <strong class="text-sm text-rc-navy">Depósito Caução (3 meses)</strong>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rc-goldLight text-rc-goldDark">Lei do Inquilinato</span>
+              </div>
+              <p class="text-xs text-rc-muted">Garantia direta de 3x o aluguel, devolvida corrigida ao final do contrato.</p>
+            </div>
+            <div class="p-3 rounded-2xl bg-rc-bg border border-rc-border/80">
+              <div class="flex items-center justify-between gap-2 mb-0.5">
+                <strong class="text-sm text-rc-navy">Seguro Fiança</strong>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rc-navy text-rc-gold">Mais Ágil</span>
+              </div>
+              <p class="text-xs text-rc-muted">Zero depósito inicial e sem necessidade de fiador, com aprovação rápida.</p>
+            </div>
+            <div class="p-3 rounded-2xl bg-rc-bg border border-rc-border/80">
+              <div class="flex items-center justify-between gap-2 mb-0.5">
+                <strong class="text-sm text-rc-navy">Fiador</strong>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rc-sageLight text-rc-sage">Sem Custo Extra</span>
+              </div>
+              <p class="text-xs text-rc-muted">Modalidade tradicional sem taxa mensal de seguro nem caução.</p>
+            </div>
+          </div>
+          <button
+            onclick="openModal('simulator')"
+            class="w-full min-h-[46px] rounded-xl bg-rc-goldLight hover:bg-rc-gold/25 border border-rc-gold/50 text-rc-navy font-semibold text-sm transition-colors"
+          >
+            Simular valores agora →
+          </button>
+        </article>
+      </section>
+
+      <!-- ETAPA 4: SEGURANÇA JURÍDICA & AGILIDADE -->
+      <section id="etapa-4" class="min-h-[66dvh] desk:min-h-[92dvh] flex flex-col justify-center py-4 desk:py-14">
+        <article class="story-card rounded-3xl p-5 sm:p-7">
+          <span class="inline-block text-[11px] font-bold uppercase tracking-[0.18em] text-rc-goldDark mb-2">
+            04/05 • Segurança Jurídica
+          </span>
+          <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-rc-navy leading-tight mb-3">
+            Processo ágil, transparente e 100% respaldado.
+          </h2>
+          <p class="text-rc-muted text-sm sm:text-base leading-relaxed mb-4">
+            Do primeiro contato à assinatura digital, cada etapa é conduzida com clareza para proteger inquilinos e proprietários.
+          </p>
+          <ul class="space-y-2.5 text-sm text-rc-navy">
+            <li class="flex items-start gap-2.5">
+              <span class="mt-0.5 w-5 h-5 rounded-full bg-rc-navy text-rc-gold flex items-center justify-center text-xs font-bold shrink-0">✓</span>
+              <span><strong>Análise Ágil:</strong> resposta rápida para garantir o imóvel escolhido.</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="mt-0.5 w-5 h-5 rounded-full bg-rc-navy text-rc-gold flex items-center justify-center text-xs font-bold shrink-0">✓</span>
+              <span><strong>Vistoria Detalhada:</strong> registro fotográfico completo na entrega e devolução.</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="mt-0.5 w-5 h-5 rounded-full bg-rc-navy text-rc-gold flex items-center justify-center text-xs font-bold shrink-0">✓</span>
+              <span><strong>Contrato Digital:</strong> assine direto pelo celular com validade jurídica.</span>
+            </li>
+          </ul>
+        </article>
+      </section>
+
+      <!-- ETAPA 5: CHAVES NA MÃO & RODAPÉ -->
+      <section id="etapa-5" class="min-h-[72dvh] desk:min-h-[94dvh] flex flex-col justify-center py-4 desk:py-14">
+        <article class="story-card rounded-3xl p-5 sm:p-7 border-rc-gold/70">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rc-goldLight text-rc-goldDark text-[11px] font-bold mb-3">
+            05/05 • Chaves na Mão
+          </span>
+          <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-rc-navy leading-tight mb-3">
+            Vamos encontrar o seu próximo endereço?
+          </h2>
+          <p class="text-rc-muted text-sm sm:text-base leading-relaxed mb-5">
+            Fale diretamente com a equipe <strong class="text-rc-navy font-semibold">Rafael Cintra</strong> para receber opções selecionadas no Rio e Grande Rio ou simular sua locação em segundos.
+          </p>
+
+          <div class="hidden desk:flex gap-3 mb-4">
+            <button onclick="openModal('contact')" class="flex-1 min-h-[48px] rounded-2xl bg-rc-navy hover:bg-rc-sage text-rc-bg font-semibold text-sm transition-colors">
+              Agendar / Contato
+            </button>
+            <button onclick="openModal('simulator')" class="flex-1 min-h-[48px] rounded-2xl bg-rc-gold hover:bg-rc-goldDark text-rc-navy font-bold text-sm transition-colors">
+              Simular Locação
+            </button>
+          </div>
+
+          <button onclick="scrollToProgress(0)" class="w-full py-2.5 rounded-xl text-xs font-semibold text-rc-muted hover:text-rc-navy bg-rc-bg transition-colors mb-5">
+            ↑ Recomeçar do início
+          </button>
+
+          <footer class="pt-4 border-t border-rc-border flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-rc-muted">
+            <div>
+              <span class="font-serif font-bold text-sm tracking-widest text-rc-navy block">RAFAEL CINTRA</span>
+              <span>Negócios Imobiliários • Rio &amp; Grande Rio</span>
+            </div>
+            <span class="inline-block w-fit px-2.5 py-1 rounded-lg bg-rc-bg border border-rc-border font-mono text-[11px] text-rc-navy">
+              CRECI-RJ: [Inserir registro]
+            </span>
+          </footer>
+        </article>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- BARRA INFERIOR FIXA NA THUMB-ZONE (SOMENTE MOBILE < 900px)            -->
+  <!-- ===================================================================== -->
+  <div class="desk:hidden fixed bottom-0 left-0 right-0 z-40 bg-rc-bg/95 border-t border-rc-border shadow-[0_-8px_24px_rgba(16,24,34,0.08)] px-3.5 pt-2 thumb-bar">
+    <!-- Pontos de atalho rápido das 5 etapas -->
+    <div class="flex items-center justify-center gap-2 mb-2" aria-label="Atalho rápido das etapas">
+      <button data-mob-dot="0" onclick="scrollToSection('etapa-1')" aria-label="Ir para Etapa 1" class="mob-dot h-1.5 w-6 rounded-full bg-rc-gold transition-all"></button>
+      <button data-mob-dot="1" onclick="scrollToSection('etapa-2')" aria-label="Ir para Etapa 2" class="mob-dot h-1.5 w-2 rounded-full bg-rc-border transition-all"></button>
+      <button data-mob-dot="2" onclick="scrollToSection('etapa-3')" aria-label="Ir para Etapa 3" class="mob-dot h-1.5 w-2 rounded-full bg-rc-border transition-all"></button>
+      <button data-mob-dot="3" onclick="scrollToSection('etapa-4')" aria-label="Ir para Etapa 4" class="mob-dot h-1.5 w-2 rounded-full bg-rc-border transition-all"></button>
+      <button data-mob-dot="4" onclick="scrollToSection('etapa-5')" aria-label="Ir para Etapa 5" class="mob-dot h-1.5 w-2 rounded-full bg-rc-border transition-all"></button>
+    </div>
+
+    <!-- 2 Botões Principais de Alto Contraste (min-height 46px) -->
+    <div class="grid grid-cols-2 gap-2.5">
+      <button
+        onclick="openModal('simulator')"
+        class="min-h-[46px] rounded-xl bg-rc-gold active:bg-rc-goldDark text-rc-navy font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-sm"
+      >
+        <span>Simular Locação</span>
+      </button>
+      <button
+        onclick="openModal('contact')"
+        class="min-h-[46px] rounded-xl bg-rc-navy active:bg-rc-sage text-rc-bg font-semibold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-sm"
+      >
+        <span>Agendar / Contato</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- BOTTOM SHEET NATIVO (MOBILE) / MODAL EDITORIAL (DESKTOP)              -->
+  <!-- ===================================================================== -->
+  <div
+    id="rc-sheet-backdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="sheet-title"
+    class="sheet-backdrop fixed inset-0 z-50 bg-rc-navy/65 flex items-end desk:items-center justify-center desk:p-4"
+  >
+    <div class="sheet-panel w-full desk:max-w-lg bg-white rounded-t-[26px] desk:rounded-3xl border-t desk:border border-rc-border shadow-2xl flex flex-col overflow-hidden">
+
+      <!-- Alça visual de Bottom Sheet (Mobile) -->
+      <div class="desk:hidden flex justify-center pt-3 pb-1 shrink-0" onclick="closeModal()">
+        <div class="w-11 h-1.5 rounded-full bg-rc-border"></div>
+      </div>
+
+      <!-- Cabeçalho fixo do Modal -->
+      <div class="px-5 sm:px-7 pt-3 desk:pt-6 pb-3 flex items-start justify-between gap-3 shrink-0 border-b border-rc-border/60">
+        <div>
+          <span class="text-[10px] uppercase tracking-[0.2em] text-rc-goldDark font-bold">Rafael Cintra • Negócios Imobiliários</span>
+          <h3 id="sheet-title" class="font-serif text-2xl font-semibold text-rc-navy leading-tight">Atendimento &amp; Simulador</h3>
+        </div>
+        <button
+          onclick="closeModal()"
+          aria-label="Fechar"
+          class="w-10 h-10 rounded-xl bg-rc-bg text-rc-navy flex items-center justify-center shrink-0"
+        >
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Abas grandes (48px touch target) -->
+      <div class="px-5 sm:px-7 pt-4 shrink-0">
+        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-rc-bg border border-rc-border">
+          <button id="tab-btn-contact" onclick="switchTab('contact')" class="min-h-[44px] rounded-xl text-xs sm:text-sm font-semibold transition-all">
+            Consultar / Visita
+          </button>
+          <button id="tab-btn-simulator" onclick="switchTab('simulator')" class="min-h-[44px] rounded-xl text-xs sm:text-sm font-semibold transition-all">
+            Simulador de Locação
+          </button>
+        </div>
+      </div>
+
+      <!-- Conteúdo Rolável do Modal -->
+      <div class="px-5 sm:px-7 py-5 overflow-y-auto flex-1">
+
+        <!-- ABA 1: CONSULTAR / VISITA -->
+        <div id="panel-contact">
+          <form id="rc-lead-form" class="space-y-3.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="f-type" class="block text-xs font-semibold text-rc-muted mb-1">Tipo de Imóvel</label>
+                <select id="f-type" class="w-full min-h-[48px] px-3.5 rounded-xl bg-rc-bg border border-rc-border text-rc-navy focus:border-rc-gold focus:bg-white focus:outline-none">
+                  <option value="Loft">Loft</option>
+                  <option value="Apartamento" selected>Apartamento</option>
+                  <option value="Casa">Casa</option>
+                  <option value="Loja Comercial">Loja Comercial</option>
+                </select>
+              </div>
+              <div>
+                <label for="f-region" class="block text-xs font-semibold text-rc-muted mb-1">Região</label>
+                <select id="f-region" class="w-full min-h-[48px] px-3.5 rounded-xl bg-rc-bg border border-rc-border text-rc-navy focus:border-rc-gold focus:bg-white focus:outline-none">
+                  <option value="Zona Sul">Zona Sul</option>
+                  <option value="Barra / Recreio">Barra / Recreio</option>
+                  <option value="Centro">Centro</option>
+                  <option value="Zona Norte">Zona Norte</option>
+                  <option value="Zona Oeste">Zona Oeste</option>
+                  <option value="Niterói">Niterói</option>
+                  <option value="Baixada Fluminense">Baixada Fluminense</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label for="f-guarantee" class="block text-xs font-semibold text-rc-muted mb-1">Garantia Preferida</label>
+              <select id="f-guarantee" class="w-full min-h-[48px] px-3.5 rounded-xl bg-rc-bg border border-rc-border text-rc-navy focus:border-rc-gold focus:bg-white focus:outline-none">
+                <option value="Depósito (3 meses)">Depósito (3 meses)</option>
+                <option value="Seguro Fiança">Seguro Fiança</option>
+                <option value="Fiador">Fiador</option>
+              </select>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="f-name" class="block text-xs font-semibold text-rc-muted mb-1">Seu Nome</label>
+                <input id="f-name" type="text" required placeholder="Ex: Camila Souza" class="w-full min-h-[48px] px-3.5 rounded-xl bg-rc-bg border border-rc-border text-rc-navy focus:border-rc-gold focus:bg-white focus:outline-none" />
+              </div>
+              <div>
+                <label for="f-whats" class="block text-xs font-semibold text-rc-muted mb-1">WhatsApp</label>
+                <input id="f-whats" type="tel" inputmode="numeric" required placeholder="(21) 99999-9999" class="w-full min-h-[48px] px-3.5 rounded-xl bg-rc-bg border border-rc-border text-rc-navy focus:border-rc-gold focus:bg-white focus:outline-none" />
+              </div>
+            </div>
+
+            <button type="submit" class="w-full min-h-[50px] rounded-2xl bg-rc-navy active:bg-rc-sage text-rc-bg font-bold text-sm shadow-md mt-2">
+              Solicitar Opções &amp; Agendar
+            </button>
+          </form>
+
+          <!-- Estado de Confirmação Rica + Copiar Resumo + Simular WhatsApp -->
+          <div id="panel-contact-success" class="hidden space-y-4 py-2">
+            <div class="flex items-center gap-3 p-4 rounded-2xl bg-rc-sageLight border border-rc-sage/25">
+              <div class="w-11 h-11 rounded-xl bg-rc-sage text-white flex items-center justify-center font-bold text-lg shrink-0">✓</div>
+              <div>
+                <h4 class="font-serif text-xl font-bold text-rc-navy leading-tight">Solicitação Registrada!</h4>
+                <p class="text-xs text-rc-muted">A equipe Rafael Cintra já recebeu seus dados.</p>
+              </div>
+            </div>
+
+            <div id="lead-summary-box" class="p-4 rounded-2xl bg-rc-bg border border-rc-border text-xs sm:text-sm text-rc-navy whitespace-pre-line font-medium leading-relaxed"></div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <button type="button" onclick="copyLeadSummary()" id="btn-copy-summary" class="min-h-[48px] px-4 rounded-xl bg-rc-bg border border-rc-border text-rc-navy font-semibold text-xs sm:text-sm">
+                Copiar resumo
+              </button>
+              <button type="button" onclick="simulateWhatsApp()" class="min-h-[48px] px-4 rounded-xl bg-rc-sage text-white font-semibold text-xs sm:text-sm">
+                Abrir no WhatsApp
+              </button>
+            </div>
+
+            <div id="whats-sim-toast" class="hidden p-3 rounded-xl bg-rc-navy text-rc-bg text-xs text-center">
+              Pronto! Em produção, este botão abre o WhatsApp da Rafael Cintra com seu resumo preenchido.
+            </div>
+
+            <button type="button" onclick="resetLeadForm()" class="w-full py-2 text-xs font-semibold text-rc-muted hover:text-rc-navy">
+              Fazer nova consulta
+            </button>
+          </div>
+        </div>
+
+        <!-- ABA 2: SIMULADOR DE LOCAÇÃO -->
+        <div id="panel-simulator" class="hidden space-y-4">
+          <!-- Valor do Aluguel -->
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <label for="s-rent-num" class="text-xs font-semibold text-rc-muted">Valor do Aluguel (R$)</label>
+              <input id="s-rent-num" type="number" inputmode="numeric" min="600" max="30000" step="100" value="2500" class="w-32 text-right font-bold text-rc-navy bg-rc-bg border border-rc-border rounded-xl px-3 py-1.5 focus:border-rc-gold focus:outline-none" />
+            </div>
+            <input id="s-rent-range" type="range" min="800" max="15000" step="100" value="2500" class="rc-slider" />
+          </div>
+
+          <!-- Condomínio + IPTU -->
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <label for="s-fees-num" class="text-xs font-semibold text-rc-muted">Condomínio + IPTU (R$)</label>
+              <input id="s-fees-num" type="number" inputmode="numeric" min="0" max="10000" step="50" value="650" class="w-32 text-right font-bold text-rc-navy bg-rc-bg border border-rc-border rounded-xl px-3 py-1.5 focus:border-rc-gold focus:outline-none" />
+            </div>
+            <input id="s-fees-range" type="range" min="0" max="5000" step="50" value="650" class="rc-slider" />
+          </div>
+
+          <!-- Seletor Segmentado das 3 Garantias -->
+          <div>
+            <span class="block text-xs font-semibold text-rc-muted mb-2">Modalidade de Garantia</span>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" data-gmode="deposito" onclick="setGuaranteeMode('deposito')" class="gmode-btn min-h-[46px] px-2 rounded-xl border text-xs font-bold transition-all">
+                Depósito (3m)
+              </button>
+              <button type="button" data-gmode="seguro" onclick="setGuaranteeMode('seguro')" class="gmode-btn min-h-[46px] px-2 rounded-xl border text-xs font-bold transition-all">
+                Seguro Fiança
+              </button>
+              <button type="button" data-gmode="fiador" onclick="setGuaranteeMode('fiador')" class="gmode-btn min-h-[46px] px-2 rounded-xl border text-xs font-bold transition-all">
+                Fiador
+              </button>
+            </div>
+          </div>
+
+          <!-- Resultado em Tempo Real -->
+          <div class="p-4 sm:p-5 rounded-2xl bg-rc-navy text-rc-bg border border-rc-gold/35 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span id="sim-lbl-1" class="text-xs text-slate-300">Depósito (3x aluguel)</span>
+              <span id="sim-val-1" class="font-serif text-xl sm:text-2xl font-bold text-rc-gold tabular-nums">R$ 7.500,00</span>
+            </div>
+            <div class="h-px bg-white/10"></div>
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <span class="text-xs text-slate-300 block">1º Mês Estimado</span>
+                <span id="sim-sub-2" class="text-[11px] text-slate-400">Aluguel + Condomínio/IPTU</span>
+              </div>
+              <span id="sim-val-2" class="font-serif text-xl sm:text-2xl font-bold text-white tabular-nums">R$ 3.150,00</span>
+            </div>
+            <p id="sim-note" class="text-[11px] text-amber-200/90 leading-relaxed pt-2 border-t border-white/10">
+              Valor do depósito devolvido ao término da locação conforme a Lei do Inquilinato.
+            </p>
+          </div>
+
+          <button type="button" onclick="applySimToContact()" class="w-full min-h-[48px] rounded-2xl bg-rc-gold active:bg-rc-goldDark text-rc-navy font-bold text-sm">
+            Consultar imóveis com esta garantia →
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MOTOR DE SCROLLYTELLING 60FPS (MOBILE-FIRST LERP + RAF)               -->
+  <!-- ===================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      // --- Utilitários Matemáticos ---
+      const clamp = (v, min, max) => Math.min(Math.max(v, min), max);
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const mapRange = (v, a, b) => clamp((v - a) / (b - a), 0, 1);
+      const easeOut = (t) => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
+
+      const envelope = (p, inA, inB, outA, outB) => {
+        const enter = inA === inB ? 1 : mapRange(p, inA, inB);
+        const exit = outA === outB ? 1 : 1 - mapRange(p, outA, outB);
+        return clamp(enter * exit, 0, 1);
+      };
+
+      const brl = new Intl.NumberFormat('pt-BR', {
+        style: 'currency',
+        currency: 'BRL',
+        minimumFractionDigits: 2,
+      });
+
+      // --- Estado Global ---
+      let els = {};
+      let targetP = 0;
+      let currentP = 0;
+      let isTouchDevice = false;
+      let guaranteeMode = 'deposito';
+      let lastLeadSummary = '';
+
+      const STAGE_LABELS = [
+        '01/05 • Rio & Grande Rio',
+        '02/05 • Portfólio',
+        '03/05 • 3 Garantias',
+        '04/05 • Segurança',
+        '05/05 • Chaves na Mão',
+      ];
+
+      function cacheElements() {
+        els = {
+          headerBar: document.getElementById('header-progress-bar'),
+          headerPill: document.getElementById('header-step-pill'),
+          scrollHint: document.getElementById('stage-scroll-hint'),
+          deskBtns: Array.from(document.querySelectorAll('.desk-step-btn')),
+          mobDots: Array.from(document.querySelectorAll('.mob-dot')),
+          cards: Array.from(document.querySelectorAll('.story-card')),
+
+          // Stage 1
+          s1: document.getElementById('stage-1-svg'),
+          s1Bay: document.getElementById('s1-bay'),
+          s1Coast: document.getElementById('s1-coast'),
+          s1Bridge: document.getElementById('s1-bridge'),
+          s1BridgeLbl: document.getElementById('s1-bridge-lbl'),
+          s1BayLbl: document.getElementById('s1-bay-lbl'),
+          pins: [1, 2, 3, 4, 5, 6, 7].map((n) => document.getElementById('pin-' + n)),
+
+          // Stage 2
+          s2: document.getElementById('stage-2-svg'),
+          crLoft: document.getElementById('cr-loft'),
+          crApt: document.getElementById('cr-apt'),
+          crCasa: document.getElementById('cr-casa'),
+          crLoja: document.getElementById('cr-loja'),
+          lblLoft: document.getElementById('lbl-loft'),
+          lblApt: document.getElementById('lbl-apt'),
+          lblCasa: document.getElementById('lbl-casa'),
+          lblLoja: document.getElementById('lbl-loja'),
+
+          // Stage 3
+          s3: document.getElementById('stage-3-svg'),
+          s3p1: document.getElementById('s3-p1'),
+          s3p2: document.getElementById('s3-p2'),
+          s3p3: document.getElementById('s3-p3'),
+
+          // Stage 4
+          s4: document.getElementById('stage-4-svg'),
+          s4i1: document.getElementById('s4-i1'),
+          s4i2: document.getElementById('s4-i2'),
+          s4i3: document.getElementById('s4-i3'),
+          s4c1: document.getElementById('s4-c1'),
+          s4c2: document.getElementById('s4-c2'),
+          s4c3: document.getElementById('s4-c3'),
+          s4Sig: document.getElementById('s4-sig'),
+          s4Seal: document.getElementById('s4-seal'),
+
+          // Stage 5
+          s5: document.getElementById('stage-5-svg'),
+          s5Key: document.getElementById('s5-key'),
+          s5Caption: document.getElementById('s5-caption'),
+        };
+      }
+
+      function computeScrollProgress() {
+        const scrollTop = window.scrollY || document.documentElement.scrollTop;
+        const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        return clamp(scrollTop / maxScroll, 0, 1);
+      }
+
+      function render(p) {
+        // Barra de progresso no header
+        els.headerBar.style.width = `${(p * 100).toFixed(2)}%`;
+
+        // Dica "Role para explorar" desaparece suavemente
+        if (els.scrollHint) {
+          els.scrollHint.style.opacity = (1 - mapRange(p, 0.01, 0.06)).toFixed(3);
+        }
+
+        // Etapa ativa (0 a 4)
+        let activeIdx = 0;
+        if (p >= 0.20 && p < 0.44) activeIdx = 1;
+        else if (p >= 0.44 && p < 0.68) activeIdx = 2;
+        else if (p >= 0.68 && p < 0.86) activeIdx = 3;
+        else if (p >= 0.86) activeIdx = 4;
+
+        els.headerPill.textContent = STAGE_LABELS[activeIdx];
+
+        els.deskBtns.forEach((btn, i) => {
+          btn.classList.toggle('bg-rc-navy', i === activeIdx);
+          btn.classList.toggle('text-rc-gold', i === activeIdx);
+          btn.classList.toggle('text-rc-muted', i !== activeIdx);
+        });
+
+        els.mobDots.forEach((dot, i) => {
+          dot.classList.toggle('w-6', i === activeIdx);
+          dot.classList.toggle('bg-rc-gold', i === activeIdx);
+          dot.classList.toggle('w-2', i !== activeIdx);
+          dot.classList.toggle('bg-rc-border', i !== activeIdx);
+        });
+
+        els.cards.forEach((card, i) => {
+          card.classList.toggle('is-active', i === activeIdx);
+        });
+
+        // === ETAPA 1 (0%–20%): MAPA RIO & GRANDE RIO ===
+        const op1 = envelope(p, 0, 0, 0.17, 0.22);
+        els.s1.setAttribute('opacity', op1.toFixed(3));
+        if (op1 > 0.005) {
+          // Já começa parcialmente desenhado no topo para impacto imediato
+          const coastP = easeOut(lerp(0.32, 1, mapRange(p, 0.0, 0.09)));
+          els.s1Coast.style.strokeDashoffset = (2000 * (1 - coastP)).toFixed(1);
+          els.s1Bay.setAttribute('opacity', lerp(0.55, 1, mapRange(p, 0.0, 0.07)).toFixed(3));
+          els.s1BayLbl.setAttribute('opacity', easeOut(lerp(0.4, 1, mapRange(p, 0.0, 0.07))).toFixed(3));
+
+          const brP = easeOut(lerp(0.25, 1, mapRange(p, 0.01, 0.10)));
+          els.s1Bridge.style.strokeDashoffset = (140 * (1 - brP)).toFixed(1);
+          els.s1BridgeLbl.setAttribute('opacity', easeOut(mapRange(p, 0.02, 0.09)).toFixed(3));
+
+          els.pins.forEach((pin, idx) => {
+            const start = idx < 2 ? 0.0 : 0.015 + idx * 0.015;
+            const pinP = idx < 2 ? lerp(0.85, 1, mapRange(p, 0, 0.04)) : easeOut(mapRange(p, start, start + 0.045));
+            pin.setAttribute('opacity', pinP.toFixed(3));
+            pin.setAttribute('transform', `translate(0, ${((1 - pinP) * 12).toFixed(1)})`);
+          });
+        }
+
+        // === ETAPA 2 (20%–44%): PORTFÓLIO COMPLETO ===
+        const op2 = envelope(p, 0.19, 0.23, 0.41, 0.46);
+        els.s2.setAttribute('opacity', op2.toFixed(3));
+        if (op2 > 0.005) {
+          const rise = (rect, prog, hMax) => {
+            const h = hMax * prog;
+            rect.setAttribute('y', (390 - h).toFixed(1));
+            rect.setAttribute('height', h.toFixed(1));
+          };
+          rise(els.crLoft, easeOut(mapRange(p, 0.21, 0.29)), 215);
+          rise(els.crApt, easeOut(mapRange(p, 0.24, 0.33)), 275);
+          rise(els.crCasa, easeOut(mapRange(p, 0.28, 0.36)), 195);
+          rise(els.crLoja, easeOut(mapRange(p, 0.31, 0.39)), 155);
+
+          els.lblLoft.setAttribute('opacity', easeOut(mapRange(p, 0.26, 0.31)).toFixed(3));
+          els.lblApt.setAttribute('opacity', easeOut(mapRange(p, 0.29, 0.34)).toFixed(3));
+          els.lblCasa.setAttribute('opacity', easeOut(mapRange(p, 0.32, 0.37)).toFixed(3));
+          els.lblLoja.setAttribute('opacity', easeOut(mapRange(p, 0.35, 0.40)).toFixed(3));
+        }
+
+        // === ETAPA 3 (44%–68%): 3 FORMAS DE LOCAÇÃO ===
+        const op3 = envelope(p, 0.43, 0.48, 0.65, 0.70);
+        els.s3.setAttribute('opacity', op3.toFixed(3));
+        if (op3 > 0.005) {
+          const p1 = easeOut(mapRange(p, 0.46, 0.53));
+          const p2 = easeOut(mapRange(p, 0.50, 0.57));
+          const p3 = easeOut(mapRange(p, 0.54, 0.61));
+
+          els.s3p1.setAttribute('opacity', p1.toFixed(3));
+          els.s3p1.setAttribute('transform', `translate(0, ${((1 - p1) * 42).toFixed(1)})`);
+
+          els.s3p2.setAttribute('opacity', p2.toFixed(3));
+          els.s3p2.setAttribute('transform', `translate(0, ${((1 - p2) * 52).toFixed(1)})`);
+
+          els.s3p3.setAttribute('opacity', p3.toFixed(3));
+          els.s3p3.setAttribute('transform', `translate(0, ${((1 - p3) * 42).toFixed(1)})`);
+        }
+
+        // === ETAPA 4 (68%–86%): SEGURANÇA JURÍDICA ===
+        const op4 = envelope(p, 0.67, 0.71, 0.83, 0.88);
+        els.s4.setAttribute('opacity', op4.toFixed(3));
+        els.s4.setAttribute('transform', `translate(0, ${((1 - easeOut(mapRange(p, 0.67, 0.72))) * 22).toFixed(1)})`);
+        if (op4 > 0.005) {
+          const a1 = easeOut(mapRange(p, 0.70, 0.74));
+          const a2 = easeOut(mapRange(p, 0.73, 0.77));
+          const a3 = easeOut(mapRange(p, 0.76, 0.80));
+
+          els.s4i1.setAttribute('opacity', a1.toFixed(3));
+          els.s4c1.style.strokeDashoffset = (32 * (1 - easeOut(mapRange(p, 0.71, 0.75)))).toFixed(1);
+
+          els.s4i2.setAttribute('opacity', a2.toFixed(3));
+          els.s4c2.style.strokeDashoffset = (32 * (1 - easeOut(mapRange(p, 0.74, 0.78)))).toFixed(1);
+
+          els.s4i3.setAttribute('opacity', a3.toFixed(3));
+          els.s4c3.style.strokeDashoffset = (32 * (1 - easeOut(mapRange(p, 0.77, 0.81)))).toFixed(1);
+
+          els.s4Sig.style.strokeDashoffset = (260 * (1 - easeOut(mapRange(p, 0.78, 0.82)))).toFixed(1);
+
+          const sp = easeOut(mapRange(p, 0.80, 0.85));
+          const sc = lerp(1.5, 1, sp);
+          els.s4Seal.setAttribute('opacity', sp.toFixed(3));
+          els.s4Seal.setAttribute('transform', `translate(${(552 * (1 - sc)).toFixed(1)}, ${(404 * (1 - sc)).toFixed(1)}) scale(${sc.toFixed(3)})`);
+        }
+
+        // === ETAPA 5 (86%–100%): CHAVES NA MÃO ===
+        const op5 = envelope(p, 0.85, 0.90, 1, 1);
+        els.s5.setAttribute('opacity', op5.toFixed(3));
+        if (op5 > 0.005) {
+          const kp = easeOut(mapRange(p, 0.86, 0.99));
+          const ang = lerp(-24, 0, kp);
+          const scl = lerp(0.84, 1.03, kp);
+          els.s5Key.setAttribute('transform', `translate(400, 238) rotate(${ang.toFixed(2)}) scale(${scl.toFixed(3)}) translate(-400, -238)`);
+          els.s5Caption.setAttribute('opacity', easeOut(mapRange(p, 0.90, 0.98)).toFixed(3));
+        }
+      }
+
+      // --- Loop 60fps com Lerp Adaptativo (0.14 Mobile/Touch | 0.09 Desktop) ---
+      function tick() {
+        const lerpFactor = isTouchDevice ? 0.14 : 0.09;
+        currentP = lerp(currentP, targetP, lerpFactor);
+        if (Math.abs(targetP - currentP) < 0.0002) currentP = targetP;
+        render(currentP);
+        window.requestAnimationFrame(tick);
+      }
+
+      // --- Navegação Suave ---
+      window.scrollToProgress = function (ratio) {
+        const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        window.scrollTo({ top: maxScroll * clamp(ratio, 0, 1), behavior: 'smooth' });
+      };
+
+      window.scrollToSection = function (id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const isMobile = window.innerWidth < 900;
+        const stageH = isMobile ? Math.min(360, Math.max(230, window.innerHeight * 0.42)) + 64 : 72;
+        const y = el.getBoundingClientRect().top + window.scrollY - stageH;
+        window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+      };
+
+      // --- Modal / Bottom Sheet ---
+      window.openModal = function (tab) {
+        const backdrop = document.getElementById('rc-sheet-backdrop');
+        window.switchTab(tab || 'contact');
+        backdrop.classList.add('is-open');
+        document.body.style.overflow = 'hidden';
+      };
+
+      window.closeModal = function () {
+        const backdrop = document.getElementById('rc-sheet-backdrop');
+        backdrop.classList.remove('is-open');
+        document.body.style.overflow = '';
+      };
+
+      window.switchTab = function (tab) {
+        const isContact = tab === 'contact';
+        const btnC = document.getElementById('tab-btn-contact');
+        const btnS = document.getElementById('tab-btn-simulator');
+        document.getElementById('panel-contact').classList.toggle('hidden', !isContact);
+        document.getElementById('panel-simulator').classList.toggle('hidden', isContact);
+
+        if (isContact) {
+          btnC.className = 'min-h-[44px] rounded-xl text-xs sm:text-sm font-bold bg-white text-rc-navy shadow-sm transition-all';
+          btnS.className = 'min-h-[44px] rounded-xl text-xs sm:text-sm font-medium text-rc-muted transition-all';
+        } else {
+          btnS.className = 'min-h-[44px] rounded-xl text-xs sm:text-sm font-bold bg-white text-rc-navy shadow-sm transition-all';
+          btnC.className = 'min-h-[44px] rounded-xl text-xs sm:text-sm font-medium text-rc-muted transition-all';
+          updateSimulator();
+        }
+      };
+
+      // --- Simulador de Locação em Tempo Real ---
+      window.setGuaranteeMode = function (mode) {
+        guaranteeMode = mode;
+        document.querySelectorAll('.gmode-btn').forEach((btn) => {
+          const active = btn.dataset.gmode === mode;
+          btn.className = active
+            ? 'gmode-btn min-h-[46px] px-2 rounded-xl border border-rc-navy bg-rc-navy text-rc-gold text-xs font-bold transition-all shadow-sm'
+            : 'gmode-btn min-h-[46px] px-2 rounded-xl border border-rc-border bg-rc-bg text-rc-muted text-xs font-semibold transition-all';
+        });
+        updateSimulator();
+      };
+
+      function updateSimulator() {
+        const rent = Math.max(0, Number(document.getElementById('s-rent-num').value) || 0);
+        const fees = Math.max(0, Number(document.getElementById('s-fees-num').value) || 0);
+        const baseMonth = rent + fees;
+
+        const lbl1 = document.getElementById('sim-lbl-1');
+        const val1 = document.getElementById('sim-val-1');
+        const sub2 = document.getElementById('sim-sub-2');
+        const val2 = document.getElementById('sim-val-2');
+        const note = document.getElementById('sim-note');
+
+        if (guaranteeMode === 'deposito') {
+          lbl1.textContent = 'Depósito Caução (3x aluguel)';
+          val1.textContent = brl.format(rent * 3);
+          sub2.textContent = 'Aluguel + Condomínio/IPTU';
+          val2.textContent = brl.format(baseMonth);
+          note.textContent = 'Valor reembolsável ao término da locação conforme a Lei do Inquilinato (sujeito à vistoria de saída).';
+        } else if (guaranteeMode === 'seguro') {
+          const estIns = rent * 0.10;
+          lbl1.textContent = 'Depósito Inicial (Caução)';
+          val1.textContent = 'R$ 0,00';
+          sub2.textContent = `Aluguel + Encargos + Seguro (~${brl.format(estIns)}/mês)`;
+          val2.textContent = brl.format(baseMonth + estIns);
+          note.textContent = 'Zero depósito inicial. Seguro Fiança estimado em ~10% do aluguel/mês (valor ilustrativo sujeito à análise de crédito da seguradora).';
+        } else {
+          lbl1.textContent = 'Taxa de Garantia / Caução';
+          val1.textContent = 'R$ 0,00';
+          sub2.textContent = 'Aluguel + Condomínio/IPTU';
+          val2.textContent = brl.format(baseMonth);
+          note.textContent = 'Sem custo adicional de garantia. Requer documentação tradicional do fiador para aprovação cadastral.';
+        }
+      }
+
+      window.applySimToContact = function () {
+        const map = { deposito: 'Depósito (3 meses)', seguro: 'Seguro Fiança', fiador: 'Fiador' };
+        document.getElementById('f-guarantee').value = map[guaranteeMode];
+        window.switchTab('contact');
+      };
+
+      // --- Ações da Confirmação de Contato (sem alert) ---
+      window.copyLeadSummary = function () {
+        const ta = document.createElement('textarea');
+        ta.value = lastLeadSummary;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          const btn = document.getElementById('btn-copy-summary');
+          btn.textContent = 'Resumo copiado ✓';
+          setTimeout(() => { btn.textContent = 'Copiar resumo'; }, 2400);
+        } catch (e) {
+          console.error('Falha ao copiar resumo:', e);
+        }
+        document.body.removeChild(ta);
+      };
+
+      window.simulateWhatsApp = function () {
+        const toast = document.getElementById('whats-sim-toast');
+        toast.classList.remove('hidden');
+      };
+
+      window.resetLeadForm = function () {
+        document.getElementById('rc-lead-form').classList.remove('hidden');
+        document.getElementById('panel-contact-success').classList.add('hidden');
+        document.getElementById('whats-sim-toast').classList.add('hidden');
+      };
+
+      // --- Inicialização ---
+      function init() {
+        try {
+          cacheElements();
+          isTouchDevice = window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 900;
+
+          window.addEventListener('scroll', () => {
+            targetP = computeScrollProgress();
+          }, { passive: true });
+
+          window.addEventListener('resize', () => {
+            isTouchDevice = window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 900;
+            targetP = computeScrollProgress();
+          }, { passive: true });
+
+          // Sincronização sliders/inputs do Simulador
+          const rRange = document.getElementById('s-rent-range');
+          const rNum = document.getElementById('s-rent-num');
+          const fRange = document.getElementById('s-fees-range');
+          const fNum = document.getElementById('s-fees-num');
+
+          rRange.addEventListener('input', () => { rNum.value = rRange.value; updateSimulator(); });
+          rNum.addEventListener('input', () => { rRange.value = clamp(Number(rNum.value) || 0, 800, 15000); updateSimulator(); });
+          fRange.addEventListener('input', () => { fNum.value = fRange.value; updateSimulator(); });
+          fNum.addEventListener('input', () => { fRange.value = clamp(Number(fNum.value) || 0, 0, 5000); updateSimulator(); });
+
+          window.setGuaranteeMode('deposito');
+
+          // Envio do formulário
+          const form = document.getElementById('rc-lead-form');
+          form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = document.getElementById('f-name').value.trim();
+            const whats = document.getElementById('f-whats').value.trim();
+            const type = document.getElementById('f-type').value;
+            const region = document.getElementById('f-region').value;
+            const guarantee = document.getElementById('f-guarantee').value;
+
+            lastLeadSummary =
+              `Olá, Rafael Cintra Imóveis!\n` +
+              `Nome: ${name}\n` +
+              `WhatsApp: ${whats}\n` +
+              `Imóvel: ${type} • Região: ${region}\n` +
+              `Garantia preferida: ${guarantee}`;
+
+            document.getElementById('lead-summary-box').textContent = lastLeadSummary;
+            form.classList.add('hidden');
+            document.getElementById('panel-contact-success').classList.remove('hidden');
+            form.reset();
+          });
+
+          // Fecha Bottom Sheet clicando fora ou com ESC
+          const backdrop = document.getElementById('rc-sheet-backdrop');
+          backdrop.addEventListener('click', (e) => { if (e.target === backdrop) window.closeModal(); });
+          window.addEventListener('keydown', (e) => { if (e.key === 'Escape') window.closeModal(); });
+
+          targetP = computeScrollProgress();
+          currentP = targetP;
+          render(currentP);
+          window.requestAnimationFrame(tick);
+        } catch (err) {
+          console.error('Erro na inicialização:', err);
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
